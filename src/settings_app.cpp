@@ -476,10 +476,12 @@ static void runTimeUtcMenu() {
                 redraw = true;
             } else if (sel == 1) {
                 bool ok = false;
+                bool tempWifi = false;
                 if (WiFi.status() == WL_CONNECTED) {
                     uiDrawMessage("NTP Sync", "Syncing UTC time...", "Writing BM8563 RTC", uiPrimary());
                     ok = rtcSyncNTP(5000);
                 } else if (cfg.wifiSsid.length() > 0) {
+                    tempWifi = true;
                     uiDrawMessage("NTP Sync", "Connecting Wi-Fi...", cfg.wifiSsid.c_str(), uiPrimary());
                     WiFi.mode(WIFI_STA);
                     WiFi.begin(cfg.wifiSsid.c_str(), cfg.wifiPass.c_str());
@@ -487,10 +489,14 @@ static void runTimeUtcMenu() {
                     while (WiFi.status() != WL_CONNECTED && (millis() - st) < 10000) delay(150);
                     if (WiFi.status() == WL_CONNECTED) ok = rtcSyncNTP(5000);
                 } else {
-                    if (wifiScanAndPick()) ok = rtcHasValidTime();
+                    if (wifiScanAndPick()) { ok = rtcHasValidTime(); tempWifi = true; }
+                }
+                if (tempWifi) {
+                    WiFi.disconnect(true);
+                    WiFi.mode(WIFI_OFF);
                 }
                 uiDrawMessage("Time Sync", ok ? "RTC Time Synced!" : "Sync Failed!",
-                              ok ? rtcFormatUtcOffset(cfg.utcOffsetMin).c_str() : "Check Wi-Fi",
+                              ok ? "Wi-Fi OFF (Bat Saved)" : "Check Wi-Fi",
                               ok ? COL_GREEN : COL_RED);
                 delay(1000);
                 redraw = true;
