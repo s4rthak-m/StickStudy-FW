@@ -58,7 +58,7 @@ static const char WEBUI_HTML[] PROGMEM = R"rawliteral(
 </style>
 </head>
 <body>
-<h1>StickStudy v2.2 <span class="badge" id="bat">--%</span></h1>
+<h1>StickStudy v2.4 <span class="badge" id="bat">--%</span></h1>
 <div id="status"></div>
 
 <div class="card">
@@ -1166,8 +1166,10 @@ void wifiBootPrompt() {
         BtnEvent ev = halPollButtons();
         if (ev == BTN_A_SHORT) {
             if (connectToWifi(cfg.wifiSsid, cfg.wifiPass, true)) {
+                WiFi.disconnect(true);
+                WiFi.mode(WIFI_OFF);
                 halBeep(2000, 35);
-                uiDrawMessage("Wi-Fi", "Connected & Synced!", WiFi.localIP().toString().c_str(), COL_GREEN);
+                uiDrawMessage("Synced!", "Time & OS up to date", "Wi-Fi OFF (Bat Saved)", COL_GREEN);
                 delay(900);
             } else {
                 uiDrawMessage("Wi-Fi", "Failed to connect", "Continuing offline", COL_RED);
